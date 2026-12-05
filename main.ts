@@ -196,12 +196,21 @@ function main(): void {
     writeFileSync(outArg, answerFor(readFileSync(inArg, "utf8")));
     return;
   }
-  if (existsSync("/input")) {
-    mkdirSync("/output", { recursive: true });
-    for (const name of readdirSync("/input").sort()) {
-      if (!name.endsWith(".in")) continue;
-      const out = join("/output", name.slice(0, -3) + ".out");
-      writeFileSync(out, answerFor(readFileSync(join("/input", name), "utf8")));
+  const pairs: Array<[string, string]> = [
+    ["/input", "/output"],
+    ["input", "output"],
+  ];
+  if (process.env.MAKEFUN_INPUT_DIR && process.env.MAKEFUN_OUTPUT_DIR) {
+    pairs.unshift([process.env.MAKEFUN_INPUT_DIR, process.env.MAKEFUN_OUTPUT_DIR]);
+  }
+  for (const [inDir, outDir] of pairs) {
+    if (!existsSync(inDir)) continue;
+    const names = readdirSync(inDir).filter((n) => n.endsWith(".in")).sort();
+    if (names.length === 0) continue;
+    mkdirSync(outDir, { recursive: true });
+    for (const name of names) {
+      const out = join(outDir, name.slice(0, -3) + ".out");
+      writeFileSync(out, answerFor(readFileSync(join(inDir, name), "utf8")));
     }
     return;
   }
